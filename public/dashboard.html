@@ -3126,7 +3126,7 @@ function renderContext(){
     $("harmNote").textContent=`${M.shortLabel} · H1 REF: ${h1} · bands = max bin`;
     const wid=BinProfiles.idOf(W.key);
     $("ctxProfile").textContent=mixedProfiles?"mixed":`${wid?"#"+wid+" · ":""}${W.shortLabel}${W.version?" · "+W.version:""}`;
-    $("specProfileTag").textContent=`0–${W.acqMax>=1000?W.acqMax/1000+" kHz":W.acqMax+" Hz"} · ${W.shortLabel} map`;
+    $("specProfileTag").textContent=`${fmtHz(W.bins[0].lo)}–${fmtHz(W.bins.at(-1).hi)} · ${W.shortLabel} map`;
     const ns=$("navProfileSub");if(ns)ns.textContent=mixedProfiles?"mixed profiles":`${W.label}`;
   }else $("harmSubtitle").textContent=(r?when+" · ":"")+"uncalibrated 0–255";
   const state=$("wfLiveState");
