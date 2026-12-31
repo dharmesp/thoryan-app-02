@@ -1,0 +1,17 @@
+# Keep secrets, local tooling and non-runtime files out of the image.
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.supabase/
+supabase/
+docs/
+*.md
+ampminer_dashboard_30DAY_HISTORY_improved.html
+fly.toml
+Dockerfile
+.dockerignore
+logs/

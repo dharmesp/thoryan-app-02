@@ -1,0 +1,17 @@
+# Local secrets / environment files
+.env
+.env.*
+!.env.example
+.supabase/
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Original standalone dashboard (superseded by public/dashboard.html)
+ampminer_dashboard_30DAY_HISTORY_improved.html
+
+# Local downlink history (ChirpStack)
+logs/

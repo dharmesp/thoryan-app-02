@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AmpMiner · Bin map settings</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/bin-profile.js"></script>
+<script src="js/auth-guard.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#070b11;--bg-grid:#0b1119;--panel:#0d141d;--panel-2:#0a1017;--raised:#121b26;
+  --line:#1b2633;--line-2:#273647;--ink:#d3dfeb;--ink-hi:#f1f6fb;--muted:#8195aa;--dim:#55697d;
+  --accent:#22d3ee;--accent-dim:rgba(34,211,238,.12);--accent-line:rgba(34,211,238,.38);
+  --ok:#34d399;--ok-dim:rgba(52,211,153,.12);--warn:#fbbf24;--warn-dim:rgba(251,191,36,.10);
+  --err:#f87171;--err-dim:rgba(248,113,113,.10);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --sans:Inter,"Segoe UI",system-ui,sans-serif;--r:5px
+}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:13px/1.5 var(--sans);background:var(--bg);
+  background-image:linear-gradient(var(--bg-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px);
+  background-size:28px 28px;background-attachment:fixed}
+b,strong{color:var(--ink-hi);font-weight:600}
+a{color:var(--accent)}
+code{font:11px var(--mono);background:var(--panel-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+[hidden]{display:none!important}
+
+header{position:sticky;top:0;z-index:50;background:rgba(7,11,17,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent-line) 20%,var(--accent-line) 80%,transparent)}
+.header-row{min-height:46px;padding:6px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:26px;height:26px;border:1px solid var(--accent-line);border-radius:var(--r);display:grid;place-items:center;color:var(--accent);font-size:13px;background:var(--accent-dim)}
+header h1{margin:0;font:700 12px/1 var(--mono);letter-spacing:2.4px;color:var(--ink-hi)}
+.crumbs{margin-top:4px;font:10px var(--mono);color:var(--dim);display:flex;gap:6px}
+.crumbs b{color:var(--ink);font-weight:500}.crumbs .sep{color:var(--line-2)}
+.spacer{flex:1}
+.hud{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hud-item{display:inline-flex;align-items:center;height:26px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel-2);font:10px var(--mono);color:var(--muted);text-decoration:none;white-space:nowrap}
+a.hud-item{color:var(--accent);border-color:var(--accent-line);background:var(--accent-dim)}
+a.hud-item:hover{background:rgba(34,211,238,.2)}
+
+.wrap{max-width:1440px;margin:0 auto;padding:14px 16px 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;position:relative}
+.panel::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:1px solid var(--accent-line);border-top:1px solid var(--accent-line);border-top-left-radius:var(--r);pointer-events:none}
+.eyebrow{font:600 9px/1 var(--mono);letter-spacing:1.6px;color:var(--accent);margin-bottom:5px;text-transform:uppercase}
+.panel-title{font-size:15px;font-weight:600;color:var(--ink-hi)}
+.panel-sub{font-size:11.5px;color:var(--muted);margin:3px 0 12px;max-width:980px}
+.panel-head{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+h3{margin:14px 0 6px;font:600 10px var(--mono);letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+
+input,select,button{height:30px;border:1px solid var(--line-2);border-radius:4px;padding:0 9px;background:var(--panel-2);font:inherit;font-size:12px;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 2px var(--accent-dim)}
+input[type=checkbox]{height:auto;accent-color:var(--accent)}
+button{background:var(--accent-dim);color:var(--accent);border-color:var(--accent-line);font:500 10.5px var(--mono);letter-spacing:.6px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){background:rgba(34,211,238,.2)}
+button:disabled{opacity:.4;cursor:default}
+.btn-secondary{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn-secondary:hover:not(:disabled){background:var(--raised);border-color:var(--dim)}
+.btn-save{background:var(--ok-dim);color:var(--ok);border-color:rgba(52,211,153,.4)}
+.btn-save:hover:not(:disabled){background:rgba(52,211,153,.22)}
+.btn-danger{background:transparent;color:var(--err);border-color:rgba(248,113,113,.4)}
+.btn-danger:hover:not(:disabled){background:var(--err-dim)}
+label.lbl{font:600 9px var(--mono);color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.field{display:flex;flex-direction:column}
+.hint{font-size:11px;color:var(--dim)}
+.mono{font-family:var(--mono)}
+.note{margin:0 0 12px;padding:9px 12px;border:1px solid rgba(251,191,36,.35);background:var(--warn-dim);color:var(--warn);border-radius:var(--r);font-size:12px}
+.note.info{border-color:var(--accent-line);background:var(--accent-dim);color:var(--ink)}
+.note b{color:inherit}
+
+table{width:100%;border-collapse:collapse;font:11px var(--mono);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:500 9px var(--mono);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);background:var(--raised);white-space:nowrap}
+tbody tr:hover td{background:rgba(34,211,238,.035)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+.num{color:var(--ink-hi);font-weight:600}.col{color:var(--dim);font-size:9.5px}
+td input[type=number]{width:92px;font:12px var(--mono);text-align:right}
+td select{min-width:230px;max-width:280px;font-size:11px}
+td input.focus{width:100%;min-width:360px;font-size:11px}
+td.mean{font:11px/1.4 var(--sans);color:var(--muted);min-width:280px;max-width:420px;white-space:normal}
+td.ord{color:var(--accent)}
+tr.bad td{background:var(--err-dim)}
+tr.h1row td{box-shadow:inset 3px 0 0 var(--warn)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+
+.strip-wrap{border:1px solid var(--line);border-radius:var(--r);background:var(--panel-2);padding:8px 8px 4px;margin:6px 0 12px}
+.strip-legend{display:flex;gap:14px;flex-wrap:wrap;font:10px var(--mono);color:var(--dim);margin:2px 2px 6px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted);height:26px}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button.active{background:var(--accent-dim);color:var(--accent)}
+svg text{font-family:var(--mono)}
+
+.msgs{margin:10px 0 0;padding:0;list-style:none;font-size:12px}
+.msgs li{padding:5px 10px;border-radius:var(--r);margin-bottom:4px}
+.msgs .e{background:var(--err-dim);color:var(--err);border:1px solid rgba(248,113,113,.35)}
+.msgs .w{background:var(--warn-dim);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+.msgs .ok{background:var(--ok-dim);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+.savebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.dirty{font:10px var(--mono);color:var(--warn)}
+
+.ref-group{margin:14px 0 4px;font:600 10px var(--mono);letter-spacing:1.2px;color:var(--accent);text-transform:uppercase}
+.ref-item{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ref-item p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.ref-item p.hi{color:var(--ink)}
+.ref-item p.em{color:var(--ink)}
+.ref-head{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.ref-head span{font:10.5px var(--mono);color:var(--dim)}
+.ref-swatch{width:10px;height:10px;border-radius:2px;margin-top:5px}
+
+details{border:1px solid var(--line);border-radius:var(--r);background:var(--panel-2);margin-bottom:8px}
+details>summary{cursor:pointer;list-style:none;padding:9px 12px;font:500 11px var(--mono);color:var(--muted);letter-spacing:.5px}
+details>summary::before{content:"+ ";color:var(--accent)}
+details[open]>summary::before{content:"− "}
+details>summary:hover{color:var(--ink)}
+details .body{padding:2px 14px 12px;color:var(--muted);font-size:12px;line-height:1.6}
+details table{margin:8px 0}
+details td,details th{white-space:normal}
+details td{color:var(--ink)}
+
+#toast{position:fixed;right:16px;bottom:16px;z-index:100;max-width:420px;padding:10px 14px;border-radius:var(--r);background:rgba(5,9,14,.97);border:1px solid var(--accent-line);color:var(--ink);font-size:12px;box-shadow:0 10px 30px #000a;opacity:0;pointer-events:none;transition:opacity .15s}
+#toast.show{opacity:1}
+#toast.err{border-color:rgba(248,113,113,.5);color:var(--err)}
+@media(max-width:700px){.wrap{padding:10px}.panel{padding:10px}}
+/* Profile IDs */
+.pid{font:700 24px/1 var(--mono);letter-spacing:3px;color:var(--accent)}
+.pid-sm{font:700 13px var(--mono);letter-spacing:1px;color:var(--accent)}
+#idTable tbody tr{cursor:pointer}#idTable tbody tr:hover td{background:var(--raised)}
+#idTable tr.editing td{background:var(--accent-dim)}
+#idTable td{vertical-align:middle}
+.tag{display:inline-block;font:600 9px var(--mono);letter-spacing:.5px;padding:2px 6px;border-radius:3px;border:1px solid var(--line-2);color:var(--muted);margin-right:4px}
+.tag.def{color:var(--ok);border-color:rgba(52,211,153,.4)}.tag.cus{color:var(--warn);border-color:rgba(251,191,36,.4)}
+input.pid-in{width:120px;height:40px;font:700 22px var(--mono);letter-spacing:3px;color:var(--accent);text-align:center}
+input.pid-in.bad{border-color:var(--err)}
+/* Embedded in the dashboard (Settings › Bin map): the dashboard supplies the header and sidebar. */
+html.embed body{background:transparent}
+html.embed header{display:none}
+html.embed .wrap{max-width:none;padding:0 0 24px}
+</style>
+<script>if(window.self!==window.top||/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div>
+        <h1>AMPMINER</h1>
+        <nav class="crumbs" aria-label="Breadcrumb"><span>Dashboards</span><span class="sep">›</span><span>Settings</span><span class="sep">›</span><b>Bin map</b></nav>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="hud">
+      <a class="hud-item" href="dashboard.html">← Dashboard</a>
+      <span class="hud-item" id="signedInAs">Signed in</span>
+      <button id="signOutBtn" type="button" class="btn-secondary" style="height:26px">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 0. WHAT THIS IS -->
+  <section class="panel">
+    <div class="panel-head">
+      <div class="eyebrow">Settings</div>
+      <div class="panel-title">Bin map &amp; frequency ranges</div>
+      <div class="panel-sub">
+        The AmpMiner / EDGE device sends <b>24 numbers</b> per reading (<code>bin_00</code> … <code>bin_23</code>, each 0–255). Each number is how much signal the
+        sensor saw inside one <b>frequency range</b>. The dashboard needs to know which range each bin covers to say what the signal means: a strong 180 Hz bin points at
+        electronics and neutral loading, a strong 4 kHz bin at switching drives. This page is where that mapping is defined and changed.
+      </div>
+    </div>
+    <div id="srcNote" class="note info"></div>
+    <div class="note">
+      <b>Changing the map relabels the numbers; it does not change what the device sends.</b> The map must match what the device firmware actually does. The briefing is a
+      proposal for the beta, so confirm the deployed firmware uses the same layout before relying on the harmonic labels.
+    </div>
+  </section>
+
+  <!-- 1. PROFILES AND THEIR IDS -->
+  <section class="panel" id="p-ids">
+    <div class="panel-head">
+      <div class="eyebrow">Profiles</div>
+      <div class="panel-title">Profiles &amp; IDs</div>
+      <div class="panel-sub">
+        Every profile has a <b>4-digit Profile ID</b>. Uploading a profile to a device (dashboard › Downlink › Device bin profile) sends this ID, as
+        <b>2 bytes, big-endian</b>, on the profile FPort; the device firmware switches its bin layout by ID. IDs must be unique. Click a row to edit it.
+      </div>
+    </div>
+    <div class="tbl"><table id="idTable">
+      <thead><tr><th>Profile ID</th><th>Name</th><th>Network</th><th>Range covered</th><th>Type</th><th>Devices</th><th>Sent to the device</th></tr></thead>
+      <tbody id="idBody"></tbody>
+    </table></div>
+  </section>
+
+  <!-- 2. PROFILE PER DEVICE -->
+  <section class="panel" id="p-profiles">
+    <div class="panel-head">
+      <div class="eyebrow">Network frequency</div>
+      <div class="panel-title">Which map does each device use?</div>
+      <div class="panel-sub">
+        Pick the profile from the <b>declared network frequency</b> of the site (50 Hz or 60 Hz), not from what the spectrum looks like. The briefing asks that the profile
+        be identified explicitly for every installation, so this choice is shown on the dashboard (context bar, axis titles and tooltips).
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="defProfile">Default profile</label><select id="defProfile" style="min-width:240px"></select></div>
+      <span class="hint">Used for every device that has no setting of its own.</span>
+    </div>
+    <h3>Per-device override</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Device</th><th>Last reading</th><th>Profile</th></tr></thead>
+      <tbody id="devBody"><tr><td colspan="3" class="hint">Loading devices…</td></tr></tbody>
+    </table></div>
+    <div class="row" style="margin-top:10px">
+      <div class="field"><label class="lbl" for="devAddId">Add a device that is not listed</label><input id="devAddId" placeholder="e.g. ampminer-node-3" style="width:240px"></div>
+      <button id="devAddBtn" type="button" class="btn-secondary">Add</button>
+    </div>
+  </section>
+
+  <!-- 2. EDITOR -->
+  <section class="panel" id="p-editor">
+    <div class="panel-head">
+      <div class="eyebrow">Bin map editor</div>
+      <div class="panel-title">Frequency range of each bin</div>
+      <div class="panel-sub">
+        Edit a profile, check the picture and the checks below the table, then <b>Save</b>. Saved changes apply to this browser straight away (an open dashboard updates itself).
+        To make a change the shared default for everyone, use <b>Export</b> and commit the file (see the bottom of this panel).
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field"><label class="lbl" for="edProfile">Profile being edited</label><select id="edProfile" style="min-width:240px"></select></div>
+      <div class="field"><label class="lbl" for="edId">Profile ID</label><input id="edId" class="pid-in" type="number" min="1000" max="9999" step="1" title="4-digit number sent to the device to select this profile"></div>
+      <div class="field"><label class="lbl" for="edLabel">Name</label><input id="edLabel" style="width:200px"></div>
+      <div class="field"><label class="lbl" for="edF0">Fundamental (Hz)</label><input id="edF0" type="number" min="1" step="1" style="width:110px"></div>
+      <div class="field"><label class="lbl" for="edAcq">Acquisition max (Hz)</label><input id="edAcq" type="number" min="1" step="1" style="width:130px"></div>
+      <button id="btnNew" type="button" class="btn-secondary">New profile…</button>
+      <button id="btnReset" type="button" class="btn-secondary" title="Remove this browser's edits and go back to the document defaults">Reset to defaults</button>
+      <button id="btnDelete" type="button" class="btn-danger">Delete profile</button>
+    </div>
+    <div id="newForm" class="row" hidden style="padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel-2)">
+      <div class="field"><label class="lbl" for="newName">New profile name</label><input id="newName" placeholder="e.g. Site B (50 Hz, trial)" style="width:240px"></div>
+      <div class="field"><label class="lbl" for="newF0">Fundamental (Hz)</label><input id="newF0" type="number" min="1" style="width:110px"></div>
+      <button id="btnCreate" type="button" class="btn-save">Create copy of current</button>
+      <button id="btnCancelNew" type="button" class="btn-secondary">Cancel</button>
+      <span class="hint">Starts as a copy of the profile being edited.</span>
+    </div>
+
+    <div class="strip-wrap">
+      <div class="strip-legend" id="stripLegend"></div>
+      <div class="row" style="margin:0 0 4px">
+        <div class="seg" role="group" aria-label="Strip scale"><button type="button" id="scEqual" class="active">Equal bins</button><button type="button" id="scLog">Frequency (log)</button></div>
+        <span class="hint">Amber line = network fundamental · small ticks = harmonics up to 1.5 kHz</span>
+      </div>
+      <svg id="strip" viewBox="0 0 1000 96" width="100%" role="img" aria-label="The 24 frequency bands"></svg>
+    </div>
+
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)">
+      <input type="checkbox" id="linkEdges" checked> Keep neighbouring bins joined: changing a bin's <b>To</b> also moves the next bin's <b>From</b> (and the other way round), so no gap or overlap appears.
+    </label>
+    <div class="tbl"><table>
+      <thead><tr><th>Bin</th><th>From (Hz)</th><th>To (Hz)</th><th>Width</th><th>Group</th><th>Harmonics inside</th><th style="min-width:260px">Primary monitoring emphasis</th><th>What it means</th></tr></thead>
+      <tbody id="binBody"></tbody>
+    </table></div>
+    <div class="hint" style="margin-top:6px">Bin numbers follow the briefing (1–24). The database column is one lower: briefing bin 1 = <code>bin_00</code>. Each bin covers From ≤ f &lt; To.
+      Bins in the same <b>Group</b> are shown together on the dashboard using their highest level.</div>
+    <ul class="msgs" id="msgs"></ul>
+    <div class="savebar">
+      <button id="btnSave" type="button" class="btn-save">Save profile</button>
+      <button id="btnDiscard" type="button" class="btn-secondary">Discard changes</button>
+      <span id="dirtyTag" class="dirty" hidden>● unsaved changes</span>
+      <span class="spacer"></span>
+      <button id="btnExport" type="button" class="btn-secondary" title="Download bin-profiles.json: the document defaults plus this browser's edits">Export</button>
+      <button id="btnImport" type="button" class="btn-secondary">Import…</button>
+      <button id="btnClearAll" type="button" class="btn-danger" title="Remove every edit made in this browser">Reset all</button>
+      <input id="fileIn" type="file" accept="application/json,.json" hidden>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      <b>Where is this stored?</b> Saved edits live in <b>this browser only</b> (local storage), so a colleague or another PC will not see them.
+      To share a change: <b>Export</b>, replace <code>public/data/bin-profiles.json</code> in the repository with the downloaded file, commit and deploy.
+      Everyone then starts from the new shared default. Storing settings centrally per organisation would need a Supabase table and is not set up yet.
+    </div>
+  </section>
+
+  <!-- 3. WHAT EACH RANGE MEANS -->
+  <section class="panel" id="p-ref">
+    <div class="panel-head">
+      <div class="eyebrow">Reference</div>
+      <div class="panel-title">What each frequency range means</div>
+      <div class="panel-sub">Generated from the profile in the editor, so it follows your changes. Wording comes from <code>data/harmonic-meanings.json</code> and the briefing's “primary monitoring emphasis”.</div>
+    </div>
+    <div id="refBody"></div>
+  </section>
+
+  <!-- 4. BRIEFING -->
+  <section class="panel" id="p-doc">
+    <div class="panel-head">
+      <div class="eyebrow">From the briefing</div>
+      <div class="panel-title">Why this layout, and what the numbers can and cannot tell you</div>
+      <div class="panel-sub">Summary of <code>docs/JPU_24_Bin_Monitoring_Briefing_Oct 25.pdf</code> (EDGE | Electrical Signature Monitoring, Recommendation for Consideration).</div>
+    </div>
+    <details open><summary>DIRECTION · KEEP 0–20 kHz</summary><div class="body">
+      The beta keeps the full <b>0–20 kHz</b> range with 24 bins, rather than cutting off at 7 kHz, because the broader goals (switching analysis, equipment monitoring, ground-network
+      telemetry) need the upper range. Signatures should be tested across <b>startup, steady operation, light and full load, and shutdown</b> against a baseline signature library, keeping
+      short-window maxima and triggered fine-spectrum captures so brief events are not averaged away.
+      <table>
+        <thead><tr><th>Environment</th><th>What 7–20 kHz can show</th><th>Practical reading</th></tr></thead>
+        <tbody>
+          <tr><td>HVAC with variable-speed drives</td><td>Switching carriers, harmonics, nearby modulation</td><td>Reveals drive operating states or changes a 7 kHz cutoff would miss</td></tr>
+          <tr><td>Inverters and power converters</td><td>Switching-related emissions and interactions with connected equipment</td><td>Detects changes in operating mode and conducted-noise behaviour</td></tr>
+          <tr><td>LED lighting, electronic plug loads</td><td>Driver emissions, changes in filtering/coupling</td><td>Helps tell equipment activity apart; signatures depend on the network</td></tr>
+          <tr><td>Computing, UPS, servers</td><td>Power-electronics emissions, workload-related changes</td><td>Supports non-content utilisation monitoring; does not identify hashing or keystrokes</td></tr>
+          <tr><td>Ground network / EM hygiene</td><td>Common-mode switching activity coupled through capacitance and filters</td><td>Tracks changing emissions and unintended exposure of operational patterns</td></tr>
+          <tr><td>Equipment condition</td><td>New tones, altered spectral shape, intermittent bursts</td><td>Evidence for investigation when compared with a healthy, load-matched baseline</td></tr>
+        </tbody>
+      </table>
+    </div></details>
+    <details><summary>HOW THE 24 BINS ARE LAID OUT</summary><div class="body">
+      Narrow bands at low frequency give each harmonic its own bin: <b>H1 to H9</b> each have one, so the fundamental, the neutral-loading triplens (H3, H9) and the even/odd balance can be read directly.
+      H10 onward share three wider bins up to 1.5 kHz, and above that the bins are broad <b>switching bands</b> up to 20 kHz. The 50 Hz layout keeps the same architecture with the narrow low bands moved to the 50 Hz
+      harmonics; the upper bands (1.5–20 kHz) are identical so switching activity can be compared across sites.
+    </div></details>
+    <details><summary>EXTRACT FEATURES BEFORE BINNING · THE 24-VALUE LIMIT</summary><div class="body">
+      Two signals can have the same band total yet very different behaviour (a stable switching tone vs. intermittent broadband bursts). The briefing suggests the device keep a fine spectrum locally and extract
+      <b>integrated mean-square level, dominant frequency, tone-to-background ratio, occupied bandwidth, short-window maximum, and variability / burst rate</b> before compressing to 24 band totals.
+      Linear calibrated values should be stored and converted to dB for display (sum linear values, then convert).
+      <br><br>If the payload carries exactly 24 scalars, send one integrated level per band and send event summaries or captures separately. If nothing more can be reported, the dashboard still supports spectral
+      trending, but fine switching signatures, brief transients and diagnostic specificity are materially limited. Timestamp, channel, calibration/profile version, operating state and quality flags should travel with the values.
+    </div></details>
+    <details><summary>WHAT THE SPECTRUM CAN SUGGEST (AND WHAT IT CANNOT)</summary><div class="body">
+      <table>
+        <thead><tr><th>Area</th><th>Possible indicators</th><th>Validation needed</th></tr></thead>
+        <tbody>
+          <tr><td>Neutral loading, thermal stress</td><td>Sustained RMS-current rise; growing triplen contributions (H3, H9)</td><td>Assess with conductor capacity, resistance, load and temperature</td></tr>
+          <tr><td>Switching and component condition</td><td>New tones, carrier movement, changing sidebands, more ripple or broadband noise</td><td>Compare equivalent operating states; may be normal control behaviour or degradation</td></tr>
+          <tr><td>Electrical-fire warning signs</td><td>Repeated impulsive bursts, irregular broadband activity, sustained loading with rising temperature</td><td>Inspection triggers for arcing, poor connections or overheating. Not confirmation of fire and not a substitute for validated protective systems</td></tr>
+          <tr><td>Ground path and EMI</td><td>Changes in ground-current spectrum, persistent common-mode activity, new resonances</td><td>Investigate equipment, filters, bonding and coupling; the spectrum alone cannot identify the cause</td></tr>
+          <tr><td>Equipment activity</td><td>Repeatable starts/stops, duty cycles, deviations from schedule</td><td>Needs labelled operating records</td></tr>
+          <tr><td>Compute-related power behaviour</td><td>Idle-to-load transitions, sustained workload, abnormal supply behaviour</td><td>Utilisation indicators only; not reliable identification of hashing, keystrokes or content</td></tr>
+        </tbody>
+      </table>
+      “Sensitive EM hygiene” here means monitoring unintended electromagnetic signatures that may reveal operational activity, without collecting or reconstructing user content.
+    </div></details>
+    <details><summary>MEASUREMENT CONDITIONS</summary><div class="body">
+      Describe the spectrum first as <b>measured electrical-signature activity</b>, and report baseline-vs-library differences separately. Avoided conductor heating needs calibrated current and a resistance model;
+      saved or recovered watts need suitable real-power measurements; energy savings need integration over time. A ground-network measurement also reflects the wiring, filtering and coupling between the equipment and the
+      sensor, so spectral changes need context from a baseline library built by equipment state, load, condition, event, temperature and EDGE operating state.
+      The dashboard's 0–255 values are uncalibrated levels, so it is a screening and trend tool, not a watts, THD or compliance measurement.
+    </div></details>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const B=window.BinProfiles;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+const KIND={fund:{c:"#22d3ee",n:"Fundamental"},odd:{c:"#a78bfa",n:"Odd harmonic"},even:{c:"#fbbf24",n:"Even harmonic"},
+  band:{c:"#2dd4bf",n:"Harmonic band"},inter:{c:"#8195aa",n:"Sub / interharmonic"},supra:{c:"#fb923c",n:"Switching / noise"}};
+let meanings=null,devices=[],draftKey=null,draft=null,dirty=false,scale="equal",model=null,validation={errors:[],warnings:[]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fin=v=>v!==""&&v!=null&&Number.isFinite(Number(v));
+
+function toast(text,err=false){
+  const t=$("toast");t.textContent=text;t.className="show"+(err?" err":"");
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className=""},err?6000:2600);
+}
+
+// ---------- profile selectors ----------
+function profileOptions(sel,withDefault){
+  const def=B.raw(B.defaultKey());
+  return (withDefault?`<option value="">Use default (${esc(def?.shortLabel||def?.label||"")})</option>`:"")+
+    B.keys().map(k=>{const p=B.raw(k);
+      return `<option value="${esc(k)}"${k===sel?" selected":""}>${B.idOf(k)??"----"} · ${esc(p.label||k)}${B.isModified(k)?" · edited":""}${B.isBuiltIn(k)?"":" · custom"}</option>`}).join("");
+}
+function renderProfilesPanel(){
+  $("defProfile").innerHTML=profileOptions(B.defaultKey(),false);
+  renderDevices();renderIdTable();
+}
+const idBytes=id=>id==null?"--":[(id>>8)&255,id&255].map(b=>b.toString(16).padStart(2,"0").toUpperCase()).join(" ");
+function renderIdTable(){
+  const map=B.deviceMap(),def=B.defaultKey();
+  $("idBody").innerHTML=B.keys().map(k=>{
+    const p=B.raw(k),id=B.idOf(k),bins=p.bins||[];
+    const devs=Object.keys(map).filter(d=>map[d]===k);
+    const range=bins.length?`${B.fmtHz(Number(bins[0].lo))} – ${B.fmtHz(Number(bins[bins.length-1].hi))}`:"--";
+    const tags=(k===def?'<span class="tag def">DEFAULT</span>':"")+(B.isBuiltIn(k)?`<span class="tag">BUILT-IN</span>${B.isModified(k)?'<span class="tag cus">EDITED</span>':""}`:'<span class="tag cus">CUSTOM</span>');
+    const devTxt=(devs.length?devs.map(esc).join(", "):"")+(k===def?`${devs.length?"<br>":""}<span class="hint">+ every device without its own setting</span>`:"")||'<span class="hint">none</span>';
+    return `<tr data-k="${esc(k)}" class="${k===draftKey?"editing":""}"><td><span class="pid">${id??"----"}</span></td><td><b>${esc(p.label||k)}</b><br><span class="hint"><code>${esc(k)}</code></span></td>`+
+      `<td>${esc(p.fundamental)} Hz</td><td>${esc(range)} · ${bins.length} bins</td><td>${tags}</td><td>${devTxt}</td>`+
+      `<td><code>${idBytes(id)}</code><br><span class="hint">2 bytes, big-endian</span></td></tr>`;
+  }).join("");
+}
+$("idBody").onclick=e=>{
+  const tr=e.target.closest("tr[data-k]");if(!tr||tr.dataset.k===draftKey)return;
+  if(dirty&&!confirm("Discard your unsaved changes to this profile?"))return;
+  loadDraft(tr.dataset.k);$("p-editor").scrollIntoView({behavior:"smooth",block:"start"});
+};
+function renderDevices(){
+  const map=B.deviceMap();
+  const rows=devices.map(d=>{
+    const sel=map[d.id]&&B.raw(map[d.id])?map[d.id]:"";
+    const last=d.last?new Date(d.last).toLocaleString():"no data";
+    return `<tr><td>${esc(d.id)}</td><td class="col">${esc(last)}</td><td><select data-dev="${esc(d.id)}">${profileOptions(sel,true)}</select></td></tr>`;
+  });
+  $("devBody").innerHTML=rows.join("")||'<tr><td colspan="3" class="hint">No devices found yet. Add one below, or sign in with a user that can read the readings table.</td></tr>';
+}
+async function loadDevices(){
+  const client=window.ampminerAuthClient,map=new Map();
+  const add=(id,last)=>{
+    if(!id)return;const d=map.get(id)||{id,last:null};
+    if(last){const t=new Date(last).getTime();if(!d.last||t>d.last)d.last=t;}
+    map.set(id,d);
+  };
+  try{
+    const r=await client.rpc("ampminer_device_list");
+    if(!r.error)(r.data||[]).forEach(d=>add(d.device_name,d.last_seen));
+    const reg=await client.from("devices").select("external_device_id");
+    if(!reg.error)(reg.data||[]).forEach(d=>add(d.external_device_id));
+    if(!map.size){   // neither migration applied: sample recent readings
+      const t=await client.from(window.AMPMINER_CONFIG?.telemetryTable||"ampminer_readings").select("device_name,created_at").order("created_at",{ascending:false}).limit(1000);
+      if(!t.error)(t.data||[]).forEach(d=>add(d.device_name,d.created_at));
+    }
+  }catch(e){console.warn("Device list:",e)}
+  Object.keys(B.deviceMap()).forEach(id=>add(id));
+  devices=[...map.values()].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+}
+$("defProfile").onchange=e=>{
+  B.setDefaultKey(e.target.value);renderProfilesPanel();toast("Default profile saved.");
+};
+$("devBody").onchange=e=>{
+  const s=e.target.closest("select[data-dev]");if(!s)return;
+  B.setDeviceProfile(s.dataset.dev,s.value);renderIdTable();
+  toast(`${s.dataset.dev}: ${s.value?`${B.raw(s.value).label} (ID ${B.idOf(s.value)})`:"using the default profile"}.`);
+};
+$("devAddBtn").onclick=()=>{
+  const id=$("devAddId").value.trim();
+  if(!id)return;
+  if(!devices.some(d=>d.id===id))devices.push({id,last:null});
+  devices.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+  $("devAddId").value="";renderDevices();
+};
+
+// ---------- editor state ----------
+function markDirty(on=true){dirty=on;$("dirtyTag").hidden=!on;$("btnDiscard").disabled=!on;updateSaveState();}
+function updateSaveState(){
+  $("btnSave").disabled=!dirty||validation.errors.length>0;
+  $("btnReset").hidden=!(B.isBuiltIn(draftKey)&&B.isModified(draftKey));
+  $("btnDelete").hidden=B.isBuiltIn(draftKey);
+}
+function loadDraft(key){
+  draftKey=key;draft=clone(B.raw(key));
+  $("edProfile").innerHTML=profileOptions(key,false);
+  $("edLabel").value=draft.label||"";$("edF0").value=draft.fundamental??"";$("edAcq").value=draft.acquisitionMaxHz??20000;
+  $("edId").value=draft.profileId??"";
+  renderTable();refresh();markDirty(false);renderIdTable();
+}
+$("edProfile").onchange=e=>{
+  if(dirty&&!confirm("Discard your unsaved changes to this profile?")){e.target.value=draftKey;return;}
+  loadDraft(e.target.value);
+};
+["edId","edLabel","edF0","edAcq"].forEach(id=>$(id).addEventListener("input",()=>{
+  draft.profileId=$("edId").value===""?"":Number($("edId").value);
+  draft.label=$("edLabel").value;
+  draft.fundamental=$("edF0").value===""?"":Number($("edF0").value);
+  draft.acquisitionMaxHz=$("edAcq").value===""?"":Number($("edAcq").value);
+  markDirty();refresh();
+}));
+
+// ---------- table ----------
+function groupOptions(){
+  const G=B.groups();
+  return Object.keys(G).map(k=>{
+    const lbl=String(G[k].label).replace(/\{[a-z_]+\}/g,"").replace(/^[\s·]+|[\s·]+$/g,"").replace(/\s{2,}/g," ");
+    return `<option value="${esc(k)}">${esc(k)} — ${esc(lbl||KIND[G[k].kind]?.n||"")}</option>`;
+  }).join("");
+}
+function renderTable(){
+  const opts=groupOptions();
+  $("binBody").innerHTML=draft.bins.map((b,i)=>
+    `<tr data-i="${i}"><td><span class="num">${i+1}</span><br><span class="col">bin_${String(i).padStart(2,"0")}</span></td>`+
+    `<td><input type="number" class="lo" min="0" step="1" value="${esc(b.lo)}" aria-label="Bin ${i+1} from Hz"></td>`+
+    `<td><input type="number" class="hi" min="0" step="1" value="${esc(b.hi)}" aria-label="Bin ${i+1} to Hz"></td>`+
+    `<td class="w"></td>`+
+    `<td><select class="grp" aria-label="Bin ${i+1} group">${opts}</select></td>`+
+    `<td class="ord"></td>`+
+    `<td><input class="focus" type="text" value="${esc(b.focus||"")}" aria-label="Bin ${i+1} monitoring emphasis"></td>`+
+    `<td class="mean"></td></tr>`).join("");
+  [...$("binBody").rows].forEach((tr,i)=>{tr.querySelector(".grp").value=draft.bins[i].group;});
+}
+$("binBody").addEventListener("change",e=>{
+  const tr=e.target.closest("tr");if(!tr)return;
+  const i=Number(tr.dataset.i),t=e.target,isLo=t.classList.contains("lo"),isHi=t.classList.contains("hi");
+  if(isLo||isHi){
+    const v=t.value===""?"":Number(t.value);
+    draft.bins[i][isLo?"lo":"hi"]=v;
+    if($("linkEdges").checked&&v!==""){
+      if(isHi&&draft.bins[i+1])draft.bins[i+1].lo=v;
+      if(isLo&&draft.bins[i-1])draft.bins[i-1].hi=v;
+    }
+  }else if(t.classList.contains("grp"))draft.bins[i].group=t.value;
+  markDirty();refresh();
+});
+$("binBody").addEventListener("input",e=>{
+  if(!e.target.classList.contains("focus"))return;
+  draft.bins[Number(e.target.closest("tr").dataset.i)].focus=e.target.value;markDirty();
+});
+
+// Recompute everything that depends on the draft without rebuilding the inputs (keeps keyboard focus).
+function refresh(){
+  validation=B.validate(draft);
+  const owner=B.idOwner(draft.profileId,draftKey);
+  if(owner)validation.errors.unshift(`Profile ID ${draft.profileId} is already used by “${B.raw(owner).label||owner}”. IDs must be unique.`);
+  $("edId").classList.toggle("bad",!B.validId(draft.profileId)||!!owner);
+  // Show orders/meanings whenever every bin is individually sane, even if neighbours overlap
+  // (overlap still blocks Save through validation).
+  const G=B.groups(),f0=Number(draft.fundamental);
+  const sane=f0>0&&draft.bins.every(b=>fin(b.lo)&&fin(b.hi)&&Number(b.hi)>Number(b.lo)&&Number(b.lo)>=0&&G[b.group]);
+  model=sane?B.resolve(draft,"draft"):null;
+  const active=document.activeElement;
+  [...$("binBody").rows].forEach((tr,i)=>{
+    const b=draft.bins[i],lo=tr.querySelector(".lo"),hi=tr.querySelector(".hi");
+    if(lo!==active)lo.value=b.lo;if(hi!==active)hi.value=b.hi;
+    const sane=fin(b.lo)&&fin(b.hi)&&Number(b.hi)>Number(b.lo);
+    const mb=model?.bins[i];
+    tr.classList.toggle("bad",!sane);
+    tr.classList.toggle("h1row",!!model&&model.h1Bins.includes(i));
+    tr.querySelector(".w").textContent=sane?`${Number(b.hi)-Number(b.lo)} Hz`:"—";
+    tr.querySelector(".ord").textContent=mb?(mb.oLabel||"none"):"—";
+    const comp=model?.comps[model.compOfBin[i]],m=comp&&meanings&&(meanings.components?.[comp.key]||meanings.kinds?.[comp.kind]);
+    tr.querySelector(".mean").innerHTML=comp?`<span class="sw" style="background:${KIND[comp.kind]?.c||"#888"}"></span>${esc(B.tpl(m?.meaning||comp.plain,model.f0))}`:"—";
+  });
+  renderMsgs();renderStrip();renderRef();updateSaveState();
+}
+function renderMsgs(){
+  const li=[];
+  validation.errors.forEach(e=>li.push(`<li class="e">✕ ${esc(e)}</li>`));
+  validation.warnings.forEach(w=>li.push(`<li class="w">⚠ ${esc(w)}</li>`));
+  if(!li.length)li.push('<li class="ok">✓ 24 contiguous bins from 0 Hz to the acquisition maximum, fundamental inside the H1 bin. No problems found.</li>');
+  $("msgs").innerHTML=li.join("");
+}
+
+// ---------- picture of the 24 bands ----------
+function renderStrip(){
+  const svg=$("strip"),W=1000,pad=6,top=18,h=46;
+  const f0=Number(draft.fundamental),ok=draft.bins.every(b=>fin(b.lo)&&fin(b.hi)&&Number(b.hi)>Number(b.lo));
+  if(!ok){svg.innerHTML='<text x="10" y="40" fill="#8195aa" font-size="12">Fix the highlighted rows to see the picture.</text>';$("stripLegend").innerHTML="";return;}
+  const G=B.groups(),acq=Math.max(Number(draft.acquisitionMaxHz)||20000,1000);
+  let X;      // [x0,x1] per bin, plus a function that maps a frequency to x
+  if(scale==="equal"){
+    const w=(W-2*pad)/24;
+    X={bin:i=>[pad+i*w,pad+(i+1)*w],f:f=>{const i=draft.bins.findIndex(b=>f>=b.lo&&f<b.hi);if(i<0)return null;const b=draft.bins[i];return pad+(i+(f-b.lo)/(b.hi-b.lo))*w;}};
+  }else{
+    const l0=Math.log10(20),l1=Math.log10(acq),pos=f=>pad+(Math.log10(Math.max(f,20))-l0)/(l1-l0)*(W-2*pad);
+    X={bin:i=>[pos(draft.bins[i].lo),pos(draft.bins[i].hi)],f:f=>pos(f)};
+  }
+  let out="";
+  draft.bins.forEach((b,i)=>{
+    const [x0,x1]=X.bin(i),w=x1-x0,kind=G[b.group]?.kind||"band",c=KIND[kind]?.c||"#888";
+    out+=`<g><title>Bin ${i+1} (bin_${String(i).padStart(2,"0")}): ${esc(B.fmtBand(Number(b.lo),Number(b.hi)))} · ${esc(b.group)}</title>`+
+      `<rect x="${x0.toFixed(1)}" y="${top}" width="${Math.max(w-1,1).toFixed(1)}" height="${h}" fill="${c}" fill-opacity=".26" stroke="${c}" stroke-opacity=".8"/>`;
+    if(w>=14)out+=`<text x="${(x0+w/2).toFixed(1)}" y="${top+14}" fill="#f1f6fb" font-size="10" font-weight="600" text-anchor="middle">${i+1}</text>`;
+    if(w>=36)out+=`<text x="${(x0+w/2).toFixed(1)}" y="${top+32}" fill="#d3dfeb" font-size="${w<46?7.5:8.5}" text-anchor="middle">${esc(B.fmtBandShort(Number(b.lo),Number(b.hi)))}</text>`;
+    out+=`</g>`;
+  });
+  if(f0>0){   // harmonic ticks and the fundamental
+    for(let n=1;n*f0<=1500&&n<=30;n++){const x=X.f(n*f0);if(x!=null)out+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top+h}" y2="${top+h+(n===1?12:6)}" stroke="${n===1?"#fbbf24":"#8195aa"}" stroke-width="${n===1?2:1}"/>`;}
+    const x1=X.f(f0);if(x1!=null)out+=`<line x1="${x1.toFixed(1)}" x2="${x1.toFixed(1)}" y1="${top-8}" y2="${top+h}" stroke="#fbbf24" stroke-width="1.5"/><text x="${(x1+4).toFixed(1)}" y="${top-6}" fill="#fbbf24" font-size="10">${f0} Hz</text>`;
+  }
+  out+=`<text x="${pad}" y="${top+h+30}" fill="#55697d" font-size="9.5">${scale==="equal"?"Each box = one bin (widths differ; numbers are Hz, k = kHz)":"Horizontal position = frequency, log scale from 20 Hz"}</text>`;
+  svg.innerHTML=out;
+  const used=[...new Set(draft.bins.map(b=>G[b.group]?.kind||"band"))];
+  $("stripLegend").innerHTML=used.map(k=>`<span><i class="sw" style="background:${KIND[k]?.c}"></i>${KIND[k]?.n||k}</span>`).join("");
+}
+$("scEqual").onclick=()=>{scale="equal";$("scEqual").classList.add("active");$("scLog").classList.remove("active");renderStrip();};
+$("scLog").onclick=()=>{scale="log";$("scLog").classList.add("active");$("scEqual").classList.remove("active");renderStrip();};
+
+// ---------- reference ----------
+function renderRef(){
+  const host=$("refBody");
+  if(!model){host.innerHTML='<div class="hint">Fix the errors above to see the explanation for this profile.</div>';return;}
+  const sections=[["Low frequency & fundamental",c=>c.kind==="inter"||c.kind==="fund"],["Harmonics",c=>c.kind==="odd"||c.kind==="even"||c.kind==="band"],["Switching & noise",c=>c.kind==="supra"]];
+  const lvl=meanings?.levels?.elevated??32;
+  host.innerHTML=`<div class="hint" style="margin-bottom:6px">Profile: <b>${esc(model.label)}</b> · fundamental ${model.f0} Hz · acquisition 0–${(model.acqMax/1000)} kHz · "elevated" means a level of ${lvl}/255 or more.</div>`+
+    sections.map(([title,pick])=>{
+      const cs=model.comps.filter(pick);if(!cs.length)return "";
+      return `<div class="ref-group">${title}</div>`+cs.map(c=>{
+        const m=meanings&&(meanings.components?.[c.key]||meanings.kinds?.[c.kind]);
+        const bins=c.bins.map(i=>`${i+1}`).join(", "),cols=c.bins.map(i=>"bin_"+String(i).padStart(2,"0")).join(", ");
+        return `<div class="ref-item"><i class="ref-swatch" style="background:${KIND[c.kind]?.c}"></i><div>`+
+          `<div class="ref-head"><b>${esc(c.label)}</b><span>${esc(B.fmtBand(c.lo,c.hi))} · bin${c.bins.length>1?"s":""} ${esc(bins)} (${esc(cols)}) · ${esc(c.note)}</span></div>`+
+          (m?.meaning?`<p>${esc(B.tpl(m.meaning,model.f0))}</p>`:"")+
+          (m?.when_high?`<p class="hi"><b>${m.high_is_normal?"When it is high (normal):":"When it is high:"}</b> ${esc(B.tpl(m.when_high,model.f0))}</p>`:"")+
+          (m?.when_low?`<p><b>When it is low:</b> ${esc(B.tpl(m.when_low,model.f0))}</p>`:"")+
+          (c.focus.length?`<p class="em"><b>What the device is watching for:</b> ${esc(c.focus.join(" · "))}</p>`:"")+
+          `</div></div>`;
+      }).join("");
+    }).join("");
+}
+
+// ---------- actions ----------
+$("btnSave").onclick=()=>{
+  const r=B.saveProfile(draftKey,draft);
+  if(!r.ok){toast(r.errors.length?r.errors[0]:"Could not save: this browser blocked local storage.",true);return;}
+  markDirty(false);renderProfilesPanel();loadDraftKeepKey();toast(`Saved “${draft.label||draftKey}”. Open dashboards update automatically.`);
+};
+function loadDraftKeepKey(){const k=draftKey;draft=clone(B.raw(k));$("edProfile").innerHTML=profileOptions(k,false);refresh();updateSaveState();}
+$("btnDiscard").onclick=()=>{if(confirm("Discard your unsaved changes?"))loadDraft(draftKey);};
+$("btnReset").onclick=()=>{
+  if(!confirm("Remove this browser's edits to this profile and go back to the document defaults?"))return;
+  B.deleteProfile(draftKey);renderProfilesPanel();loadDraft(draftKey);toast("Back to the document defaults.");
+};
+$("btnDelete").onclick=()=>{
+  if(!confirm(`Delete the custom profile “${draft.label||draftKey}”? Devices using it fall back to the default profile.`))return;
+  B.deleteProfile(draftKey);renderProfilesPanel();loadDraft(B.defaultKey());toast("Profile deleted.");
+};
+$("btnNew").onclick=()=>{$("newForm").hidden=false;$("newF0").value=draft.fundamental||60;$("newName").focus();};
+$("btnCancelNew").onclick=()=>{$("newForm").hidden=true;};
+$("btnCreate").onclick=()=>{
+  const name=$("newName").value.trim(),f0=Number($("newF0").value);
+  if(!name){toast("Give the new profile a name.",true);return;}
+  if(!(f0>0)){toast("Enter the fundamental frequency in Hz.",true);return;}
+  if(dirty&&!confirm("The current edits are unsaved and will be used for the copy but not saved to the original. Continue?"))return;
+  let key=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"custom",n=2,base=key;
+  while(B.raw(key))key=base+"-"+n++;
+  const p=clone(draft);p.label=name;p.shortLabel=f0+" Hz";p.fundamental=f0;p.version=(draft.version||"custom")+"-copy";
+  p.profileId=B.nextFreeId();
+  if(p.profileId==null){toast("No free Profile ID left (1000–9999).",true);return;}
+  const r=B.saveProfile(key,p);
+  if(!r.ok){toast(r.errors[0]||"Could not save.",true);return;}
+  $("newForm").hidden=true;$("newName").value="";renderProfilesPanel();loadDraft(key);toast(`Created “${name}” with Profile ID ${p.profileId}. Edit the bins, then Save.`);
+};
+$("btnExport").onclick=()=>{
+  const blob=new Blob([B.exportJson()],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="bin-profiles.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("Downloaded bin-profiles.json. Replace public/data/bin-profiles.json with it to share these settings.");
+};
+$("btnImport").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!confirm("Importing replaces the profiles, default and device choices saved in this browser. Continue?"))return;
+  const r=B.importJson(await f.text());
+  if(!r.ok){toast("Import failed: "+(r.errors[0]||"could not save"),true);return;}
+  renderProfilesPanel();loadDraft(B.keys().includes(draftKey)?draftKey:B.defaultKey());toast("Imported.");
+};
+$("btnClearAll").onclick=()=>{
+  if(!confirm("Remove every bin-map edit, default and device choice saved in this browser? The document defaults stay."))return;
+  B.clearAll();renderProfilesPanel();loadDraft(B.defaultKey());toast("All browser edits removed.");
+};
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+
+// ---------- start ----------
+async function init(){
+  await B.load();
+  try{const r=await fetch("data/harmonic-meanings.json",{cache:"no-cache"});if(r.ok)meanings=await r.json();}catch(e){console.warn("Meanings:",e)}
+  const s=B.defaults().source||{};
+  $("srcNote").innerHTML=`<b>Source of the default maps:</b> ${esc(s.title||"")} (<code>${esc(s.file||"")}</code>, ${esc(s.issued||"")}). ${esc(s.status||"")}`;
+  await loadDevices();
+  renderProfilesPanel();
+  loadDraft(B.defaultKey());
+}
+window.ampminerAuthReady.then(user=>{
+  $("signedInAs").textContent=user.email||"authorized user";
+  $("signOutBtn").addEventListener("click",async()=>{await window.ampminerAuthClient.auth.signOut();location.replace("index.html");});
+  return init();
+}).catch(error=>{
+  console.error("Settings failed to start",error);
+  if(String(error&&error.message).includes("No authenticated session"))return;   // redirecting to sign-in
+  document.body.innerHTML='<main style="max-width:700px;margin:60px auto;padding:24px;font-family:Arial;color:#ddd"><h2>Unable to open settings</h2><p>'+esc(error&&error.message||"Unknown error")+'</p><a href="index.html">Return to login</a> · <a href="dashboard.html">Dashboard</a></main>';
+});
+</script>
+</body>
+</html>

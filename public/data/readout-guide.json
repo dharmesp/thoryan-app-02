@@ -1,0 +1,241 @@
+{
+  "_about": "Plain-language guide for the readout tiles under 'Latest reading / At cursor'. Edit freely; {f3} = 3 x the network fundamental (works for 50 and 60 Hz profiles); the dashboard loads it on page load. For each tile, 'levels' are checked top to bottom and the first one whose 'min' is <= the value wins. 'label' is the short status under the tile ({v} is replaced by the value); 'text' is shown on hover. 'tone' colours the status: ok (green), warn (amber), bad (red) or empty (neutral). Electrical values are the sensor's uncalibrated 0-255 levels, so their labels describe what the sensor sees, not whether the power is good or bad.",
+  "tiles": {
+    "peak": {
+      "title": "Peak",
+      "what": "The strongest single frequency in this reading, on the sensor's 0–255 scale.",
+      "scale": "0 = nothing detected · 255 = the sensor's maximum.",
+      "levels": [
+        {
+          "min": 255,
+          "label": "Maxed out",
+          "tone": "bad",
+          "text": "The sensor hit its ceiling. The real level is probably higher than it can show, so peaks look flat. The sensor gain may need lowering."
+        },
+        {
+          "min": 160,
+          "label": "Strong",
+          "tone": "",
+          "text": "A strong signal, still within the sensor's range."
+        },
+        {
+          "min": 32,
+          "label": "Moderate",
+          "tone": "",
+          "text": "A clear but moderate signal."
+        },
+        {
+          "min": 0,
+          "label": "Quiet",
+          "tone": "",
+          "text": "Very little activity in any frequency."
+        }
+      ]
+    },
+    "band": {
+      "title": "Dominant band",
+      "what": "Where most of the energy sits: the frequency band with the highest level. The mini chart shows all 24 bands, low to high, with the strongest one lit.",
+      "scale": "Each band is a frequency range set by the bin map (Settings). Hover for the profile in use."
+    },
+    "avg": {
+      "title": "Average",
+      "what": "The average level across all 24 frequency bands: how busy the whole spectrum is.",
+      "scale": "0–255. Compare it with Peak: a low average with a high peak means one frequency dominates.",
+      "levels": [
+        {
+          "min": 128,
+          "label": "Busy overall",
+          "tone": "",
+          "text": "Many frequencies are active at once."
+        },
+        {
+          "min": 32,
+          "label": "Moderate overall",
+          "tone": "",
+          "text": "Some activity spread across several frequencies."
+        },
+        {
+          "min": 0,
+          "label": "Low overall",
+          "tone": "",
+          "text": "Most frequencies are quiet; activity is concentrated in a few bands."
+        }
+      ]
+    },
+    "crest": {
+      "title": "Crest",
+      "what": "How 'peaky' the spectrum is: the strongest band divided by the average. 1 means perfectly even; 24 means everything is in one band.",
+      "scale": "A '≥' sign means at least this value, because the peak is clipped at 255.",
+      "levels": [
+        {
+          "min": 10,
+          "label": "Very peaky",
+          "tone": "",
+          "text": "One frequency stands far above the rest: a single dominant source."
+        },
+        {
+          "min": 4,
+          "label": "Peaky",
+          "tone": "",
+          "text": "A few frequencies stand out."
+        },
+        {
+          "min": 0,
+          "label": "Even spread",
+          "tone": "",
+          "text": "Energy is spread fairly evenly across frequencies."
+        }
+      ]
+    },
+    "h1": {
+      "title": "H1 level",
+      "what": "The level in the bin that holds the {f1} Hz network frequency. For a normal electrical load this is usually the strongest component.",
+      "scale": "0–255. The shaded zone on the bar is where a healthy fundamental would normally sit.",
+      "levels": [
+        {
+          "min": 128,
+          "label": "Strong mains",
+          "tone": "ok",
+          "text": "A clear {f1} Hz signal, as expected for an electrical load."
+        },
+        {
+          "min": 32,
+          "label": "Mains present",
+          "tone": "",
+          "text": "{f1} Hz is present but not dominant."
+        },
+        {
+          "min": 8,
+          "label": "Mains weak",
+          "tone": "warn",
+          "text": "Very little {f1} Hz. Either little load current, or the bin map / network frequency setting does not match the device."
+        },
+        {
+          "min": 0,
+          "label": "Mains barely there",
+          "tone": "warn",
+          "text": "Almost no {f1} Hz signal. Check the sensor setup and that the bin map (50 vs 60 Hz) matches the device before trusting the harmonic numbers."
+        }
+      ]
+    },
+    "rssi": {
+      "title": "RSSI",
+      "what": "Radio signal strength: how loudly the gateway hears the sensor. Closer to 0 is stronger.",
+      "scale": "In dBm. Typical LoRa: better than −100 good, −100 to −115 fair, weaker than −115 at risk of dropouts.",
+      "bars": [
+        -90,
+        -100,
+        -115,
+        -125
+      ],
+      "levels": [
+        {
+          "min": -100,
+          "label": "Good signal",
+          "tone": "ok",
+          "text": "Strong, reliable radio link."
+        },
+        {
+          "min": -115,
+          "label": "Fair signal",
+          "tone": "warn",
+          "text": "Usable, but messages may occasionally be lost. Antenna position or distance could be improved."
+        },
+        {
+          "min": -999,
+          "label": "Weak signal",
+          "tone": "bad",
+          "text": "Close to the limit; expect lost messages. Move the sensor or gateway, or improve the antenna."
+        }
+      ]
+    },
+    "snr": {
+      "title": "SNR",
+      "what": "Signal-to-noise ratio: how much the sensor's signal stands out above background radio noise. Higher is clearer.",
+      "scale": "In dB. LoRa can still decode below 0 dB; above 0 is clear, below −10 is noisy.",
+      "bars": [
+        5,
+        0,
+        -10,
+        -15
+      ],
+      "levels": [
+        {
+          "min": 0,
+          "label": "Clear",
+          "tone": "ok",
+          "text": "The signal is well above the noise."
+        },
+        {
+          "min": -10,
+          "label": "Fair",
+          "tone": "warn",
+          "text": "Noise is close to the signal. LoRa copes, but reliability drops."
+        },
+        {
+          "min": -99,
+          "label": "Noisy",
+          "tone": "bad",
+          "text": "Interference or distance is drowning the signal; expect lost messages."
+        }
+      ]
+    },
+    "loss": {
+      "title": "Packet loss",
+      "what": "Messages that never arrived in this time window, worked out from gaps in the sensor's message counter.",
+      "scale": "The ring shows the share of messages delivered.",
+      "levels": [
+        {
+          "min": 100,
+          "label": "All delivered",
+          "tone": "ok",
+          "text": "Every message in this window arrived."
+        },
+        {
+          "min": 99,
+          "label": "Nearly all delivered",
+          "tone": "ok",
+          "text": "Only a tiny number of messages went missing: normal for radio links."
+        },
+        {
+          "min": 95,
+          "label": "Some lost",
+          "tone": "warn",
+          "text": "A noticeable share of messages is missing. Check RSSI/SNR and the gateway."
+        },
+        {
+          "min": 0,
+          "label": "Many lost",
+          "tone": "bad",
+          "text": "Lots of messages are missing; the radio link or gateway needs attention."
+        }
+      ]
+    },
+    "interval": {
+      "title": "Interval",
+      "what": "How often the sensor reports: the typical (median) time between readings in this window.",
+      "scale": "Steady intervals mean a healthy sensor; long gaps show as dark columns in the spectrogram.",
+      "levels": [
+        {
+          "min": 0,
+          "label": "Every {v}",
+          "tone": "",
+          "text": "The sensor's normal reporting rhythm."
+        }
+      ]
+    },
+    "frame": {
+      "title": "Frame",
+      "what": "The sensor's message counter. It goes up by one with every message, so a jump means messages were lost; a reset to a low number means the sensor restarted.",
+      "scale": "Also shows which gateway received this message.",
+      "levels": [
+        {
+          "min": 0,
+          "label": "Message #{v}",
+          "tone": "",
+          "text": "Sequence number of the message at the cursor."
+        }
+      ]
+    }
+  }
+}

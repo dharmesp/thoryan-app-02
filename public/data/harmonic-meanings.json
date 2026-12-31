@@ -1,0 +1,171 @@
+{
+  "_about": "Plain-language text for the 'What it means' tooltips, the Harmonic Snapshot table and the Settings page. Edit freely; the dashboard loads this file on page load. 'meaning' says what the component is. 'when_high' is shown when the level is at or above levels.elevated; 'when_low' (optional) is shown below it. Set 'high_is_normal' when a high level is healthy. Component keys are the group keys in data/bin-profiles.json (sub, ih1, ih2, H1..H9, hb1..hb3, sw1..sw4); 'kinds' is the fallback if a key is missing. {f3} means 3 x the network fundamental (so it reads 180 Hz on a 60 Hz profile and 150 Hz on a 50 Hz one); {f1} is the fundamental itself. Levels are the sensor's uncalibrated 0-255 values. 'card_levels' sets the status word under each H1-H5 card (first 'min' <= level wins; 'fund' is used for H1, 'default' for the others). 'indicators.even_odd.labels' are the Even ÷ Odd status words and 'indicators.ref_warning_short' is the one-line warning ({pct} = share of readings). Where the JPU 24-bin briefing gives guidance (neutral loading, switching, ground-path and EMI behaviour), the wording follows it; the briefing stresses that the spectrum alone cannot identify a cause and that changes should be compared with a healthy, load-matched baseline.",
+  "levels": {
+    "elevated": 32
+  },
+  "notes": {
+    "clipped": "The sensor is at its maximum (255): the real level may be higher."
+  },
+  "components": {
+    "sub": {
+      "meaning": "Slow changes below the {f1} Hz network frequency, plus DC where the sensor supports it: drift and subharmonics.",
+      "when_high": "Usually light flicker, loads that cycle on and off slowly (pumps, compressors), a DC component, or mechanical vibration."
+    },
+    "H1": {
+      "meaning": "The {f1} Hz network frequency: the main current the equipment draws. Also where neutral imbalance and ground-path activity show up. Everything else is compared against it.",
+      "when_high": "Healthy: the fundamental should normally be the strongest component.",
+      "when_low": "Very weak {f1} Hz signal: little load current, a profile that does not match the device (check 50 vs 60 Hz in Settings), or sensor gain that needs checking.",
+      "high_is_normal": true
+    },
+    "ih1": {
+      "meaning": "Frequencies between H1 and H2 that are not multiples of the network frequency.",
+      "when_high": "A source not locked to the grid: variable-speed drives, cycling loads or noise."
+    },
+    "ih2": {
+      "meaning": "Frequencies between H2 and H3 that are not multiples of the network frequency.",
+      "when_high": "A source not locked to the grid: variable-speed drives, cycling loads or noise."
+    },
+    "H2": {
+      "meaning": "Twice the network frequency ({f2} Hz) and nearby activity. Normally almost absent, because the two halves of the AC wave mirror each other.",
+      "when_high": "The waveform is lopsided: a DC offset, half-wave loads (a failing rectifier diode, cheap chargers), or a saturating transformer. Also the classic hum of transformers and motors if the sensor picks up vibration."
+    },
+    "H3": {
+      "meaning": "Third harmonic ({f3} Hz): the signature of single-phase electronics such as computers, LED lighting and chargers. A triplen: it adds up in the neutral.",
+      "when_high": "Many electronic loads. In 3-phase 4-wire systems the {f3} Hz current adds up in the neutral wire and can overheat neutrals and transformers; watch for sustained increases in neutral loading."
+    },
+    "H4": {
+      "meaning": "Fourth harmonic ({f4} Hz), an even harmonic that is normally very small. A marker of waveform asymmetry.",
+      "when_high": "Like H2, points to a lopsided waveform: DC offset, half-wave loads or transformer saturation."
+    },
+    "H5": {
+      "meaning": "Fifth harmonic ({f5} Hz): typical of 3-phase rectifiers and variable-speed drives (VFDs), a classic non-linear-load marker.",
+      "when_high": "Drives or rectifiers. It pushes against motor rotation, adding heat and vibration, and can overload power-factor capacitors."
+    },
+    "H6": {
+      "meaning": "Sixth harmonic ({f6} Hz), an even order that is normally tiny. Useful for tracking distortion trends.",
+      "when_high": "A growing even-order trend suggests waveform asymmetry or a changing non-linear load."
+    },
+    "H7": {
+      "meaning": "Seventh harmonic ({f7} Hz): common from drives and rectifiers, like the 5th.",
+      "when_high": "Drives and rectifiers: extra heating in motors and transformers."
+    },
+    "H8": {
+      "meaning": "Eighth harmonic ({f8} Hz) and adjacent activity: an even order that is normally tiny.",
+      "when_high": "Usually waveform asymmetry or a nearby non-harmonic source."
+    },
+    "H9": {
+      "meaning": "Ninth harmonic ({f9} Hz). Like the 3rd it is a triplen from single-phase electronics, and it also adds up in the neutral.",
+      "when_high": "Electronic loads; like H3 it adds up in neutral conductors, so a growing {f9} Hz level can mean rising neutral loading."
+    },
+    "hb1": {
+      "meaning": "A band of higher harmonics that share one sensor bin and cannot be told apart (typically from large drives and rectifiers).",
+      "when_high": "Large drives or rectifiers. Can trigger resonance with capacitor banks and interfere with nearby equipment."
+    },
+    "hb2": {
+      "meaning": "A band of higher harmonics that share one bin. Which orders it holds depends on the bin map.",
+      "when_high": "Non-linear loads such as drives, rectifiers or electronics; any triplen orders here also load the neutral."
+    },
+    "hb3": {
+      "meaning": "The highest harmonic bins: higher harmonics and interharmonics below the switching bands.",
+      "when_high": "Fast-switching electronics or thyristor converters. Possible resonance, capacitor heating and interference with sensitive electronics."
+    },
+    "sw1": {
+      "meaning": "Lower switching frequencies: switching tones and nearby modulation. The briefing notes an observed feature near 1,981 Hz.",
+      "when_high": "Switching electronics nearby: a variable-speed drive, inverter, LED driver or power supply. A tone that appears, disappears or moves can show a change in operating state."
+    },
+    "sw2": {
+      "meaning": "Switching tones, sidebands and broadband changes above the lower switching band, including the 4 kHz region.",
+      "when_high": "Drive carriers and their sidebands, inverter or converter activity. A moving carrier or changing sidebands can reflect normal control behaviour or component degradation: compare equivalent operating states."
+    },
+    "sw3": {
+      "meaning": "Switching and noise distribution, about 8–12 kHz.",
+      "when_high": "Broadband switching noise from drives, inverters or EV chargers. Intermittent bursts here deserve a look when they are new."
+    },
+    "sw4": {
+      "meaning": "The upper measured band, about 12–20 kHz: spectral shape, activity and disturbances.",
+      "when_high": "Switching electronics, common-mode noise or sensor noise. Repeated impulsive bursts or irregular broadband activity are possible inspection triggers (poor connections, arcing, overheating), not confirmation of a fault. Confirm against known loads."
+    }
+  },
+  "kinds": {
+    "fund": {
+      "meaning": "The fundamental network frequency."
+    },
+    "odd": {
+      "meaning": "An odd harmonic, typical of electronic loads and drives.",
+      "when_high": "Non-linear loads such as electronics or drives."
+    },
+    "even": {
+      "meaning": "An even harmonic, normally very small.",
+      "when_high": "A lopsided waveform: DC offset, half-wave loads or transformer saturation."
+    },
+    "band": {
+      "meaning": "Several harmonic orders that share sensor bins and cannot be separated.",
+      "when_high": "Non-linear loads such as drives, rectifiers or electronics."
+    },
+    "inter": {
+      "meaning": "Frequencies that do not follow the network-frequency rhythm."
+    },
+    "supra": {
+      "meaning": "High-frequency emissions from switching electronics."
+    }
+  },
+  "indicators": {
+    "even_odd": {
+      "even_dominant": "Even harmonics outweigh odd ones: the AC wave is not symmetric. Check for DC offset, half-wave loads or transformer saturation.",
+      "odd_dominant": "Odd harmonics dominate: the normal pattern for electronic loads and drives.",
+      "none": "Too little energy in H2–H5 to judge.",
+      "labels": {
+        "even": "Lopsided wave",
+        "odd": "Symmetric wave",
+        "none": "Too little to judge"
+      }
+    },
+    "ref_warning_short": "Fundamental reference too weak in {pct} of readings: % of H1 ratios hidden."
+  },
+  "card_levels": {
+    "fund": [
+      {
+        "min": 128,
+        "label": "Strong",
+        "tone": "ok"
+      },
+      {
+        "min": 32,
+        "label": "Present",
+        "tone": ""
+      },
+      {
+        "min": 8,
+        "label": "Weak",
+        "tone": "warn"
+      },
+      {
+        "min": 0,
+        "label": "Barely there",
+        "tone": "warn"
+      }
+    ],
+    "default": [
+      {
+        "min": 255,
+        "label": "Maxed out",
+        "tone": "bad"
+      },
+      {
+        "min": 32,
+        "label": "Elevated",
+        "tone": "warn"
+      },
+      {
+        "min": 8,
+        "label": "Low",
+        "tone": ""
+      },
+      {
+        "min": 0,
+        "label": "Near zero",
+        "tone": ""
+      }
+    ]
+  }
+}
