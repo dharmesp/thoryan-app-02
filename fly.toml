@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for thoryan-app-dev01 on 2026-10-09T14:02:26Z
+# fly.toml app configuration file for thoryan-app-02
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
-app = 'thoryan-app-dev01'
+app = 'thoryan-app-02'
 primary_region = 'lax'
 
 [build]
@@ -12,6 +12,10 @@ primary_region = 'lax'
 [env]
   HOST = '0.0.0.0'
   PORT = '8080'
+  # Hardcoded for the proof of concept. The publishable key is the browser-safe one.
+  SUPABASE_URL = 'https://ljpwequerqqqnovjlmhy.supabase.co'
+  SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_326afKW8Kg4NwKmJwtTBjw_MrmU5azd'
+  ALLOWED_ORIGINS = 'https://thoryan-app-02.fly.dev'
   TELEMETRY_TABLE = 'ampminer_readings'
   # Settings saved from the Settings pages + upload history (survive deploys). One volume = one machine.
   DATA_DIR = '/data'
